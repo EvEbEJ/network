@@ -1,0 +1,55 @@
+textarea {
+    min-height: 400px;
+}
+
+pre {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+    display: inline-block;
+}
+
+.email {
+    position: relative;
+    margin: 2px auto;
+    padding: 5px;
+    border: 2px solid #eee;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.email span {
+    margin: auto 5px;
+}
+
+.email-read {
+    background-color: #f1f1f1;
+}
+
+.subject {
+    font-weight: bold;
+}
+
+.time {
+    position: absolute;
+    right: 0;
+    color: #444;
+}
+
+#read-view {
+    position: relative;
+}
+
+#read-time{
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    color: #444;
+}
+
+#read-info {
+    font-size: 12px;
+    color: #444;
+    margin: 10px;
+}
