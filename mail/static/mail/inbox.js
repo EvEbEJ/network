@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.querySelector('#inbox').addEventListener('click', () => load_mailbox('inbox'));
   document.querySelector('#sent').addEventListener('click', () => load_mailbox('sent'));
   document.querySelector('#archived').addEventListener('click', () => load_mailbox('archive'));
-  document.querySelector('#compose').addEventListener('click', compose_email);
+  document.querySelector('#compose').addEventListener('click', () => compose_email());
 
   // By default, load the inbox
   load_mailbox('inbox');
@@ -31,15 +31,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 
-function compose_email(recipients='',subject='',body='') {
+function compose_email(recipients,subject,body) {
+
+  
 
   // Show compose view and hide other views
   open_view("#compose-view");
 
   // Clear out composition fields
-  document.querySelector('#compose-recipients').value = recipients;
-  document.querySelector('#compose-subject').value = subject;
-  document.querySelector('#compose-body').value = body;
+  document.querySelector('#compose-recipients').value = recipients || '';
+  document.querySelector('#compose-subject').value = subject || '';
+  document.querySelector('#compose-body').value = body || '';
 }
 
 function open_view(id) {
