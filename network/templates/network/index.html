@@ -1,0 +1,68 @@
+{% extends "network/layout.html" %}
+{% load static %}
+{% block body %}
+    <h1 class="m-3">All Posts</h1>
+    
+    {% if user.is_authenticated %}
+    <form id="post-form" action="{% url 'index' %}" class="m-3 p-3 border border-secondary-subtle rounded" method="POST">
+        {% csrf_token %}
+        <h4>New Post</h4>
+        <textarea name="post-text" id="post-text" class="form-control mt-3 mb-3" required></textarea>
+        <button class="btn btn-primary">Submit</button>
+    </form>
+    {% endif %}
+    {% for post in posts %}
+    <div id="post-{{ post.id }}" class="m-3 p-3 border border-secondary-subtle rounded">
+        <a href="{% url 'profile' username=post.user.username %}"><h4>{{ post.user.username }}</h4></a>
+        {% if post.user == user %}
+            <span class="text-primary" onclick="editForm('#post-{{ post.id }}', postURL)">Edit</span>
+        {% endif %}
+        <span id="post-id" class="d-none">{{ post.id }}</span>
+        <p>{{ post.text }}</p>
+        <span class="text-black-50">{{ post.created_date }}</span>
+        <br>
+        <span class="text-black-50" onclick="likePost('#post-{{ post.id }}')">
+            {% if user in post.likes.all %}
+                <span id="likes-heart" style="font-size: 20px; color:#d00; cursor:pointer;">&#9829;</span>
+            {% else %}
+                <span id="likes-heart" style="font-size: 20px; cursor:pointer;">&#9829;</span>
+            {% endif %}
+            <span id="likes-count">{{ post.likes.count }}</span>
+        </span>
+        <br>
+        <span class="text-black-50">Comment</span>
+    </div>
+    {% endfor %}
+{% endblock %}
+{% block scripts %}
+<script>
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const postURL = "{% url 'post' %}";
+    const likeURL = "{% url 'like' %}";
+    async function likePost (postId) {
+        const post = document.querySelector(postId);
+        console.log(post.querySelector("#post-id").innerHTML, likeURL)
+        await fetch (likeURL, {
+            method: 'PUT',
+            headers: {'X-CSRFToken': csrftoken},
+            body: JSON.stringify({
+                'post-id': post.querySelector("#post-id").innerHTML,
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            let postLikes = parseInt(document.querySelector("#likes-count").innerHTML);
+            if (data.liked) {
+                document.querySelector("#likes-count").innerHTML = postLikes + 1;
+                document.querySelector("#likes-heart").color = "#d00";
+            }
+            else {
+                document.querySelector("#likes-count").innerHTML = postLikes - 1 >= 0 ? postLikes - 1 : 1;
+                document.querySelector("#likes-heart").color = "inherit";
+            }
+        })
+        .catch(error => console.log(error))
+    }
+</script>
+<script src="{% static 'network/post.js' %}"></script>
+{% endblock %}
