@@ -73,7 +73,8 @@ def post(request):
 
     else:
         return JsonResponse({"error": "PUT method required."}, status=400)
-
+    
+@login_required
 def following(request):
     page_number = request.GET.get("page")
     posts = Paginator(Post.objects.filter(user__in=request.user.following.all()).order_by('-created_date'), 10).get_page(page_number)
@@ -128,7 +129,6 @@ def like(request):
 
 def login_view(request):
     if request.method == "POST":
-
         # Attempt to sign user in
         username = request.POST["username"]
         password = request.POST["password"]
@@ -137,15 +137,20 @@ def login_view(request):
         # Check if authentication successful
         if user is not None:
             login(request, user)
+            if "next" in request.POST and request.POST["next"] != "":
+                print(request.POST["next"])
+                return HttpResponseRedirect(request.POST["next"])
             return HttpResponseRedirect(reverse("index"))
         else:
             return render(request, "network/login.html", {
                 "message": "Invalid username and/or password."
             })
     else:
-        return render(request, "network/login.html")
+        return render(request, "network/login.html", {
+            "next": request.GET.get("next")
+        })
 
-
+@login_required
 def logout_view(request):
     logout(request)
     return HttpResponseRedirect(reverse("index"))
